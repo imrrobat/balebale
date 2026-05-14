@@ -1,0 +1,37 @@
+[project]
+name = "balebale"
+version = "0.1.0"
+description = "A simple and modern framework for building Bale bots"
+authors = [
+    { name = "Ali Heydari", email = "imrrobat@gmail.com" }
+]
+
+readme = "README.md"
+
+license = { text = "MIT" }
+
+dependencies = []
+
+keywords = [
+    "bale",
+    "bot",
+    "framework",
+    "messenger",
+    "bale-bot"
+]
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+requires-python = ">=3.9"
+
+[project.urls]
+Homepage = "https://github.com/imrrobat/balebale"
+Repository = "https://github.com/imrrobat/balebale"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
