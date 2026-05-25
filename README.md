@@ -4,6 +4,12 @@ A simple and modern framework for building bots for Bale messenger.
 
 Inspired by aiogram and pyTelegramBotAPI.
 
+if you enjoy this, buy me a coffee :)
+https://www.coffeebede.com/mrrobat
+
+![Downloads](https://static.pepy.tech/personalized-badge/balebale?period=total&units=international_system&left_color=black&right_color=green&left_text=Downloads)
+
+
 ---
 
 ## Installation
@@ -17,8 +23,8 @@ pip install balebale
 ## Simple Echo Bot
 
 ```python
-from balebot import Bot, Dispatcher
-from balebot.filters import Command
+from balebale import Bot, Dispatcher
+from balebale.Filters import Command
 
 bot = Bot("YOUR_TOKEN")
 dp = Dispatcher(bot)
@@ -44,6 +50,7 @@ bot.start_polling(dp)
 - Simple API
 - Decorator-based handlers
 - Command filters
+- Keyboards
 - Message objects
 - Polling support
 - Lightweight

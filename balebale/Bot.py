@@ -1,92 +1,90 @@
-import json
 import time
-from urllib.request import urlopen, Request
-from .Types import Message
+import requests
+import os
+from .Types import Message, CallbackQuery
 
 
 class Bot:
     def __init__(self, token):
         self.token = token
         self.api = f"https://tapi.bale.ai/bot{token}"
+        self.session = requests.Session()
 
     def request(self, method, data=None):
-
         url = f"{self.api}/{method}"
-
         try:
             if data is not None:
-                body = json.dumps(data).encode("utf-8")
-
-                req = Request(
-                    url,
-                    data=body,
-                    headers={"Content-Type": "application/json"},
-                )
+                response = self.session.post(url, json=data, timeout=30)
             else:
-                req = Request(url)
+                response = self.session.get(url, timeout=30)
 
-            with urlopen(req, timeout=30) as r:
-                return json.loads(r.read())
+            return response.json()
 
+        except requests.exceptions.RequestException as e:
+            print(f"⚠️ Request Error [{method}]: {e}")
+            return None
         except Exception as e:
-            print(f"Request Error [{method}]:", e)
+            print(f"❌ Unexpected Error: {e}")
             return None
 
-    def send_message(self, chat_id, text):
+    def send_message(self, chat_id, text, reply_markup=None):
+        payload = {
+            "chat_id": chat_id,
+            "text": text,
+        }
+        if reply_markup:
+            payload["reply_markup"] = reply_markup
 
-        return self.request(
-            "sendMessage",
-            {
-                "chat_id": chat_id,
-                "text": text,
-            },
-        )
+        return self.request("sendMessage", payload)
 
     def delete_webhook(self):
         return self.request("deleteWebhook")
 
     def start_polling(self, dp, skip_updates=True):
-
         self.delete_webhook()
 
         if skip_updates:
-            self.request("getUpdates", {"offset": 999999999})
+            self.request("getUpdates", {"offset": -1, "timeout": 1})
 
         offset = 0
+        print("🚀 Bot Started Successfully!")
+        print("📡 Listening for messages... (Press Ctrl+C to stop)")
 
-        print("Bot Started")
+        try:
+            while True:
+                try:
+                    updates = self.request(
+                        "getUpdates",
+                        {
+                            "offset": offset,
+                            "limit": 100,
+                            "timeout": 20,
+                        },
+                    )
 
-        while True:
-
-            try:
-
-                updates = self.request(
-                    "getUpdates",
-                    {
-                        "offset": offset,
-                        "limit": 100,
-                        "timeout": 20,
-                    },
-                )
-
-                if not updates or not updates.get("ok"):
-                    time.sleep(1)
-                    continue
-
-                for upd in updates.get("result", []):
-
-                    offset = upd["update_id"] + 1
-
-                    msg = upd.get("message")
-
-                    if not msg:
+                    if not updates or not updates.get("ok"):
+                        time.sleep(1)
                         continue
 
-                    message = Message(self, msg)
+                    for upd in updates.get("result", []):
+                        offset = upd["update_id"] + 1
 
-                    dp.process(message)
+                        if "message" in upd:
+                            message = Message(self, upd["message"])
+                            dp.process(message)
 
-            except Exception as e:
+                        elif "callback_query" in upd:
+                            cb_query = CallbackQuery(self, upd["callback_query"])
+                            cb_query.message.text = cb_query.callback_data
 
-                print("Polling Error:", e)
-                time.sleep(5)
+                            print(f"🖱️ Click Detected! Data: {cb_query.callback_data}")
+                            dp.process(cb_query.message)
+
+                except Exception as e:
+                    print(f"\n⚠️{e}")
+                    time.sleep(5)
+
+        except KeyboardInterrupt:
+            print("\n🛑 Stop Signal Recieved!")
+            print(f"👋 GoodBye!")
+            os._exit(0)

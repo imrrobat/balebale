@@ -1,6 +1,6 @@
 [project]
 name = "balebale"
-version = "0.1.0"
+version = "0.2.0"
 description = "A simple and modern framework for building Bale bots"
 authors = [
     { name = "Ali Heydari", email = "imrrobat@gmail.com" }
