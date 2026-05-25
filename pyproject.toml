@@ -1,6 +1,6 @@
 [project]
 name = "balebale"
-version = "0.2.0"
+version = "0.2.5"
 description = "A simple and modern framework for building Bale bots"
 authors = [
     { name = "Ali Heydari", email = "imrrobat@gmail.com" }
@@ -37,7 +37,3 @@ Repository = "https://github.com/imrrobat/balebale"
 [build-system]
 requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
-
-
-[tool.setuptools.packages.find]
-where = ["src"]

@@ -12,7 +12,7 @@ def start(message):
 
 @dp.message()
 def echo(message):
-    message.answer(message.text)
+    message.reply(message.text)
 
 
 bot.start_polling(dp)

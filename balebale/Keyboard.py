@@ -19,13 +19,13 @@ class InlineKeyboard:
         self.keyboard = []
         self.current_row = []
 
-    def add_to_row(self, text, val):
+    def _create_button(self, text, val):
         if val.startswith("http"):
-            button = {"text": text, "url": val}
-        else:
-            button = {"text": text, "callback_data": val}
+            return {"text": text, "url": val}
+        return {"text": text, "callback_data": val}
 
-        self.current_row.append(button)
+    def add_to_row(self, text, val):
+        self.current_row.append(self._create_button(text, val))
         return self
 
     def row(self, text, val):
@@ -33,13 +33,12 @@ class InlineKeyboard:
             self.keyboard.append(self.current_row)
             self.current_row = []
 
-        self.add_to_row(text, val)
-        self.keyboard.append(self.current_row)
-        self.current_row = []
+        self.keyboard.append([self._create_button(text, val)])
         return self
 
     def build(self):
         if self.current_row:
             self.keyboard.append(self.current_row)
             self.current_row = []
+
         return {"inline_keyboard": self.keyboard}
